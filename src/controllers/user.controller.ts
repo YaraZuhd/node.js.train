@@ -36,7 +36,7 @@ export const createUser = async (
     const validate = userDetail.validate(req.body);
     if(!validate.error?.message){
       const cart = new Cart();
-      cart.quentity = 0;
+      cart.quantity = 0;
       cart.status = "Empty"
       await cart.save();
       let user = new User();
@@ -45,7 +45,8 @@ export const createUser = async (
       user = await User.create({ ...req.body, ...user}) 
       user.cart = cart;
       await user.save();
-      return res.json(user);
+      const { password: _hash, ...safeUser } = user;
+      return res.json(safeUser);
     }else{
       return res.json({message : validate.error.message})
     }

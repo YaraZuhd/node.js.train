@@ -18,7 +18,7 @@ import { OrderItems } from "./orderItems";
     @Column({
       nullable : true,
     })
-    quentity: number = 0;
+    quantity: number = 0;
 
     @Column({
       nullable : true,

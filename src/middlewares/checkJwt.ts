@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import * as jwt from "jsonwebtoken";
-import jwtSecret from "../secretkey"
+import { JWT_SECRET } from "../config";
 
 export const checkJwt = (req: Request, res: Response, next: NextFunction) => {
   //Get the jwt token from the head
@@ -8,7 +8,7 @@ export const checkJwt = (req: Request, res: Response, next: NextFunction) => {
   let jwtPayload;
   //Try to validate the token and get data
   try {
-    jwtPayload = <any>jwt.verify(token, jwtSecret.jwtSecret);
+    jwtPayload = <any>jwt.verify(token, JWT_SECRET);
     res.locals.jwtPayload = jwtPayload;
   } catch (error) {
     //If token is not valid, respond with 401 (unauthorized)

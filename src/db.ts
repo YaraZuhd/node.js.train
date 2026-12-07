@@ -1,5 +1,6 @@
 import "reflect-metadata"
 import { DataSource } from "typeorm";
+import { DB, isProduction } from "./config";
 import { Cart } from "./entity/Cart";
 import { Category } from "./entity/Category";
 import { Order } from "./entity/Order";
@@ -9,12 +10,12 @@ import { User } from "./entity/User";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
-  host: "localhost",
-  port: 5432,
-  username: "postgres",
-  password: "147296",
-  database: "Users 2",
-  synchronize: true,
+  host: DB.host,
+  port: DB.port,
+  username: DB.username,
+  password: DB.password,
+  database: DB.database,
+  // Auto schema sync is convenient in development; use migrations in production.
+  synchronize: !isProduction,
   entities: [User,Product,Category,Order,Cart,OrderItems],
 });
-

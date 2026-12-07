@@ -49,7 +49,6 @@ src/
 ├── config.ts           # App configuration
 ├── db.ts               # Database connection
 ├── index.ts            # Entry point
-└── secretkey.ts        # JWT secret
 ```
 
 ## Getting Started
@@ -67,20 +66,28 @@ npm install
 
 ### Configuration
 
-Update `src/db.ts` with your PostgreSQL credentials:
+All settings come from environment variables. Copy the example file and edit it:
 
-```typescript
-export const AppDataSource = new DataSource({
-  type: "postgres",
-  host: "localhost",
-  port: 5432,
-  username: "your_username",
-  password: "your_password",
-  database: "your_database",
-  synchronize: true,
-  entities: [User, Product, Category, Order, Cart, OrderItems],
-});
+```bash
+cp .env.example .env
 ```
+
+| Variable | Purpose |
+|---|---|
+| `JWT_SECRET` | Secret used to sign tokens (required, the server will not start without it) |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | PostgreSQL connection |
+| `PORT` | HTTP port (default 3000) |
+
+Load them in your shell (e.g. `set -a; source .env; set +a`) before `npm run dev`.
+
+### Run with Docker
+
+```bash
+cp .env.example .env   # set JWT_SECRET and DB_PASSWORD
+docker compose up --build
+```
+
+The API is then on `http://localhost:3000`, backed by a Postgres container.
 
 ### Running
 
@@ -96,8 +103,22 @@ npm run build
 
 **Production:**
 ```bash
-npm start
+npm run build && npm start
 ```
+
+### Tests
+
+```bash
+npm test
+```
+
+Jest + Supertest. Database calls are stubbed, so no Postgres is needed to run the suite. Covered: JWT and role middleware, login, signup (including that clients cannot choose their own role and that password hashes are never returned) and order creation edge cases.
+
+### Security notes
+
+- Public signup always creates a `user`; only admins can create other roles.
+- Password hashes are never included in login or signup responses.
+- `synchronize` is on outside production for convenience; use migrations for a real deployment.
 
 The server starts on port `3000` by default. Override with the `PORT` environment variable.
 

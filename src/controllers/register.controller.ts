@@ -9,16 +9,18 @@ export const registerUser = async (req: Request, res: Response) => {
         const validate = userDetail.validate(req.body);
         if(!validate.error?.message){
         const cart = new Cart();
-        cart.quentity = 0;
+        cart.quantity = 0;
         cart.status = "Empty"
         await cart.save();
         let user = new User();
         user.password= req.body.password
         user.hashpassword();
-        user = await User.create({ ...req.body, ...user}) 
+        // Public signup must never let the client choose its own role
+        user = await User.create({ ...req.body, ...user, role: "user" })
         user.cart = cart;
         await user.save();
-        return res.json(user);
+        const { password: _hash, ...safeUser } = user;
+        return res.json(safeUser);
         }else{
         return res.status(400).send(validate.error.details[0].message)
         }
