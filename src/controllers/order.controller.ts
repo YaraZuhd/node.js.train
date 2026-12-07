@@ -40,12 +40,15 @@ export const createOrder = async (
     if(!validate.error?.message){
        let order = new Order();
        const user = await User.findOne({where : {id : parseInt(res.locals.jwtPayload.userId)},relations : ['orders', 'cart']});
+       if (!user || !user.cart) {
+         return res.status(404).json({ message: "User or cart not found" });
+       }
        const cart = await Cart.findOne({where: {id : user.cart.id}, relations : ['items']});
        const orderItems = await OrderItems.find({where: {cID : user.cart.id}, relations : ['order', 'cart']})
-       if( user != null && cart != null && orderItems != null){
+       if( cart != null && orderItems != null){
         order.totalPrice = cart.price;
-        order.totalQuentities = cart.quentity;
-        cart.quentity = 0;
+        order.totalQuantities = cart.quantity;
+        cart.quantity = 0;
         cart.price = 0;
         cart.status = "Empty";
         cart.items = [];

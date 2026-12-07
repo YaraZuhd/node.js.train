@@ -54,7 +54,7 @@ export const getCurrentUserCart = async (_: Request, res: Response) => {
       const cart = await Cart.findOne({where : {id : user.cart.id}, relations : ['items']}) ;
       if(cart != null){
         cart.items = [];
-        cart.quentity = 0;
+        cart.quantity = 0;
         cart.price = 0;
         cart.status = "Empty";
         await cart.save();
@@ -79,7 +79,7 @@ export const getCurrentUserCart = async (_: Request, res: Response) => {
       if(cart != null){
         const oldCartItem =cart.items.find(({productId}) => productId == proId);
         console.log(oldCartItem);
-       cart.quentity = cart.quentity - oldCartItem.quantity;
+       cart.quantity = cart.quantity - oldCartItem.quantity;
        cart.price = cart.price - oldCartItem.price;
         cart.items = cart.items.filter((item)=>{
           if(item.productId != proId){
@@ -135,7 +135,7 @@ export const getCurrentUserCart = async (_: Request, res: Response) => {
                 Psum = Psum + Qsum * product.price;
                 item[0].price = Psum + cart.items[index].price;
                 await item[0].save();
-                cart.quentity = cart.quentity + Qsum;
+                cart.quantity = cart.quantity + Qsum;
                 cart.price = cart.price + Psum;
                 cart.items.map((ele) => {
                   if(ele.id == item[0].id){
@@ -155,7 +155,7 @@ export const getCurrentUserCart = async (_: Request, res: Response) => {
                 Psum = Psum + Qsum * product.price;
                 item[0].price = cart.items[index].price - Psum;
                 await item[0].save();
-                cart.quentity = cart.quentity - Qsum;
+                cart.quantity = cart.quantity - Qsum;
                 cart.price = cart.price - Psum;
                 cart.items.map((ele) => {
                   if(ele.id == item[0].id){
@@ -225,7 +225,7 @@ export const getCurrentUserCart = async (_: Request, res: Response) => {
             }
           }
           if(productItem.length > 0){
-            cart.quentity = cart.quentity + Qsum;
+            cart.quantity = cart.quantity + Qsum;
             cart.price = cart.price + Psum;
             cart.items.map((item) => {
               if(item.id == itemm[0].id){
@@ -238,7 +238,7 @@ export const getCurrentUserCart = async (_: Request, res: Response) => {
             await cart.save();
           }
           if(productItem.length == 0){
-            cart.quentity = cart.quentity + Qsum;
+            cart.quantity = cart.quantity + Qsum;
             cart.price = cart.price + Psum;
             cart.status = "Pending";
             await cart.save();

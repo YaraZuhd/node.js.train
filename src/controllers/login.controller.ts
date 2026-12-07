@@ -1,13 +1,14 @@
 import { Request, Response } from "express";
 import { User } from "../entity/User";
 import * as jwt from "jsonwebtoken";
-import jwtSecret from "../secretkey"
+import { JWT_SECRET } from "../config";
 
 export const loginUser = async (req: Request, res: Response) => {
    //Check if email and password are set
    let { email, password } = req.body;
    if (!(email && password)) {
      res.status(400).send("Enter Valid Information");
+     return;
    }
 
    //Get user from database
@@ -22,10 +23,12 @@ export const loginUser = async (req: Request, res: Response) => {
           //Sing JWT, valid for 1 day
         const token = jwt.sign(
             { userId: user.id, email: user.email },
-            jwtSecret.jwtSecret,
+            JWT_SECRET,
             { expiresIn: "24h" }
         );
-        res.json({token : token, user: user});
+        // Never send the password hash back to the client
+        const { password: _hash, ...safeUser } = user;
+        res.json({token : token, user: safeUser});
     }else{
        res.status(404).send({message : "User is null"})
     }

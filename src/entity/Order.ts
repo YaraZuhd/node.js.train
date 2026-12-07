@@ -31,7 +31,7 @@ import { User } from "./User";
     status : String;
     
     @Column()
-    totalQuentities : number = 0;
+    totalQuantities : number = 0;
 
     @ManyToOne(() => User, (user) => user.orders,{
       onDelete: 'CASCADE',
